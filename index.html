@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>세트 계산기</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      padding: 16px 12px 40px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2d3748;
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; }
+
+    /* SKU 선택 */
+    .sku-wrap {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .sku-wrap label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #a0aec0;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    select {
+      width: 100%;
+      padding: 0;
+      border: none;
+      outline: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #2d3748;
+      background: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0 center;
+      padding-right: 22px;
+    }
+
+    /* 힌트 */
+    .hint {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #a0aec0;
+      margin-bottom: 10px;
+    }
+
+    /* 입력 카드 목록 */
+    .fields { display: flex; flex-direction: column; gap: 10px; }
+
+    .field-card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 2.5px solid transparent;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      cursor: text;
+    }
+    .field-card.is-active {
+      border-color: #4299e1;
+      box-shadow: 0 0 0 4px rgba(66,153,225,0.12);
+    }
+    .field-card.is-result {
+      background: #f7fafc;
+      border-color: transparent;
+    }
+
+    .field-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #ebf8ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .field-card.is-result .field-icon { background: #edf2f7; }
+
+    .field-body { flex: 1; min-width: 0; }
+    .field-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #a0aec0;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+    .field-card.is-active .field-label { color: #4299e1; }
+
+    .field-input-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .field-input-row input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #2d3748;
+      padding: 0;
+      width: 100%;
+      caret-color: #4299e1;
+    }
+    .field-card.is-result .field-input-row input {
+      color: #2b6cb0;
+    }
+    .field-unit {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #cbd5e0;
+      flex-shrink: 0;
+    }
+    .field-card.is-active .field-unit { color: #90cdf4; }
+    .field-card.is-result .field-unit { color: #90cdf4; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>세트 계산기</h1>
+
+  <!-- SKU 선택 -->
+  <div class="sku-wrap">
+    <label>SKU 선택</label>
+    <select id="sku" onchange="onSkuChange()">
+      <optgroup label="── 스틱 ──">
+        <option value="light 스틱">light 스틱</option>
+        <option value="LV1 스틱">LV1 스틱</option>
+        <option value="LV2 스틱">LV2 스틱</option>
+        <option value="LV3 스틱">LV3 스틱</option>
+        <option value="LV4 스틱">LV4 스틱</option>
+        <option value="LV5 스틱">LV5 스틱</option>
+        <option value="LV6 스틱">LV6 스틱</option>
+        <option value="LV7 스틱">LV7 스틱</option>
+        <option value="매일 스틱">매일 스틱</option>
+        <option value="배뇨 스틱">배뇨 스틱</option>
+        <option value="변비 스틱">변비 스틱</option>
+        <option value="불면 스틱">불면 스틱</option>
+        <option value="비움 스틱">비움 스틱</option>
+        <option value="소화 스틱">소화 스틱</option>
+        <option value="영양 스틱">영양 스틱</option>
+        <option value="회복 스틱">회복 스틱</option>
+        <option value="갱년기 스틱">갱년기 스틱</option>
+      </optgroup>
+      <optgroup label="── 포 ──">
+        <option value="[콜드퀵] 소청룡탕">[콜드퀵] 소청룡탕</option>
+        <option value="[콜드퀵] 은교산">[콜드퀵] 은교산</option>
+        <option value="[콜드퀵] 갈근탕">[콜드퀵] 갈근탕</option>
+        <option value="[콜드퀵] 쌍패탕">[콜드퀵] 쌍패탕</option>
+        <option value="[까스퀵] 위령탕">[까스퀵] 위령탕</option>
+        <option value="[까스퀵] 반하사심탕">[까스퀵] 반하사심탕</option>
+        <option value="[까스퀵] 향사평위산">[까스퀵] 향사평위산</option>
+        <option value="[까스퀵] 마자인환엑스">[까스퀵] 마자인환엑스</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <p class="hint">아무 칸이나 눌러서 입력하세요</p>
+
+  <!-- 4개 입력 카드 -->
+  <div class="fields">
+
+    <div class="field-card" id="wrap-sets" onclick="document.getElementById('in-sets').focus()">
+      <div class="field-icon">📦</div>
+      <div class="field-body">
+        <div class="field-label">세트 수</div>
+        <div class="field-input-row">
+          <input type="text" inputmode="decimal" id="in-sets" placeholder="0"
+                 onfocus="clearAll()" oninput="applyComma(this); calc('sets')">
+          <span class="field-unit">세트</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-card" id="wrap-unit" onclick="document.getElementById('in-unit').focus()">
+      <div class="field-icon">🧪</div>
+      <div class="field-body">
+        <div class="field-label" id="lbl-unit">스틱 수</div>
+        <div class="field-input-row">
+          <input type="text" inputmode="decimal" id="in-unit" placeholder="0"
+                 onfocus="clearAll()" oninput="applyComma(this); calc('unit')">
+          <span class="field-unit" id="unit-unit">스틱</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-card" id="wrap-big" onclick="document.getElementById('in-big').focus()">
+      <div class="field-icon">⚖️</div>
+      <div class="field-body">
+        <div class="field-label" id="lbl-big">kg</div>
+        <div class="field-input-row">
+          <input type="text" inputmode="decimal" id="in-big" placeholder="0"
+                 onfocus="clearAll()" oninput="applyComma(this); calc('big')">
+          <span class="field-unit" id="unit-big">kg</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-card" id="wrap-small" onclick="document.getElementById('in-small').focus()">
+      <div class="field-icon">🔬</div>
+      <div class="field-body">
+        <div class="field-label" id="lbl-small">g</div>
+        <div class="field-input-row">
+          <input type="text" inputmode="decimal" id="in-small" placeholder="0"
+                 onfocus="clearAll()" oninput="applyComma(this); calc('small')">
+          <span class="field-unit" id="unit-small">g</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const DATA = {
+  'light 스틱':           { cat:'stick', perSet:21, g:63,   kg:0.063  },
+  'LV1 스틱':             { cat:'stick', perSet:21, g:63,   kg:0.063  },
+  'LV2 스틱':             { cat:'stick', perSet:21, g:63,   kg:0.063  },
+  'LV3 스틱':             { cat:'stick', perSet:21, g:63,   kg:0.063  },
+  'LV4 스틱':             { cat:'stick', perSet:21, g:63,   kg:0.063  },
+  'LV5 스틱':             { cat:'stick', perSet:21, g:63,   kg:0.063  },
+  'LV6 스틱':             { cat:'stick', perSet:21, g:75.6, kg:0.0756 },
+  'LV7 스틱':             { cat:'stick', perSet:21, g:88.2, kg:0.0882 },
+  '매일 스틱':            { cat:'stick', perSet:21, g:84,   kg:0.084  },
+  '배뇨 스틱':            { cat:'stick', perSet:14, g:56,   kg:0.056  },
+  '변비 스틱':            { cat:'stick', perSet:14, g:56,   kg:0.056  },
+  '불면 스틱':            { cat:'stick', perSet:14, g:56,   kg:0.056  },
+  '비움 스틱':            { cat:'stick', perSet:7,  g:28,   kg:0.028  },
+  '소화 스틱':            { cat:'stick', perSet:14, g:56,   kg:0.056  },
+  '영양 스틱':            { cat:'stick', perSet:10, g:40,   kg:0.04   },
+  '회복 스틱':            { cat:'stick', perSet:10, g:40,   kg:0.04   },
+  '갱년기 스틱':          { cat:'stick', perSet:14, g:56,   kg:0.056  },
+  '[콜드퀵] 소청룡탕':    { cat:'cold',  perSet:30, ml:600, L:0.6     },
+  '[콜드퀵] 은교산':      { cat:'cold',  perSet:30, ml:600, L:0.6     },
+  '[콜드퀵] 갈근탕':      { cat:'cold',  perSet:30, ml:600, L:0.6     },
+  '[콜드퀵] 쌍패탕':      { cat:'cold',  perSet:30, ml:600, L:0.6     },
+  '[까스퀵] 위령탕':      { cat:'cold',  perSet:30, ml:600, L:0.6     },
+  '[까스퀵] 반하사심탕':  { cat:'cold',  perSet:30, ml:600, L:0.6     },
+  '[까스퀵] 향사평위산':  { cat:'cold',  perSet:30, ml:600, L:0.6     },
+  '[까스퀵] 마자인환엑스':{ cat:'cold',  perSet:30, ml:600, L:0.6     },
+};
+
+const FIELDS = ['sets', 'unit', 'big', 'small'];
+
+function fmtComma(n) {
+  if (n === null || n === undefined || isNaN(n) || !isFinite(n)) return '';
+  const fixed = parseFloat(n.toFixed(4));
+  const parts = fixed.toString().split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+
+function applyComma(el) {
+  const cursor = el.selectionStart;
+  const before = (el.value.slice(0, cursor).match(/,/g) || []).length;
+  const raw = el.value.replace(/,/g, '').replace(/[^0-9.]/g, '');
+  const parts = raw.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  el.value = parts.length > 1 ? parts[0] + '.' + parts[1] : parts[0];
+  const after = (el.value.slice(0, cursor).match(/,/g) || []).length;
+  el.setSelectionRange(cursor + after - before, cursor + after - before);
+}
+
+function parseVal(id) {
+  return parseFloat(document.getElementById(id).value.replace(/,/g, ''));
+}
+
+function currentItem() {
+  return DATA[document.getElementById('sku').value];
+}
+
+function updateLabels() {
+  const stick = currentItem().cat === 'stick';
+  document.getElementById('lbl-unit').textContent  = stick ? '스틱 수' : '포 수';
+  document.getElementById('unit-unit').textContent = stick ? '스틱' : '포';
+  document.getElementById('lbl-big').textContent   = stick ? 'kg' : 'L';
+  document.getElementById('unit-big').textContent  = stick ? 'kg' : 'L';
+  document.getElementById('lbl-small').textContent = stick ? 'g' : 'ml';
+  document.getElementById('unit-small').textContent= stick ? 'g' : 'ml';
+}
+
+function clearAll() {
+  FIELDS.forEach(f => {
+    document.getElementById('in-' + f).value = '';
+    const w = document.getElementById('wrap-' + f);
+    w.classList.remove('is-active', 'is-result');
+  });
+}
+
+function calc(source) {
+  const item  = currentItem();
+  const stick = item.cat === 'stick';
+  const val   = parseVal('in-' + source);
+
+  FIELDS.forEach(f => {
+    const w = document.getElementById('wrap-' + f);
+    w.classList.remove('is-active', 'is-result');
+    w.classList.add(f === source ? 'is-active' : 'is-result');
+    if (f !== source) document.getElementById('in-' + f).value = '';
+  });
+
+  if (isNaN(val) || val <= 0) return;
+
+  let sets;
+  if      (source === 'sets')  sets = val;
+  else if (source === 'unit')  sets = val / item.perSet;
+  else if (source === 'big')   sets = stick ? val / item.kg  : val / item.L;
+  else                         sets = stick ? val / item.g   : val / item.ml;
+
+  if (source !== 'sets')  document.getElementById('in-sets').value  = fmtComma(sets);
+  if (source !== 'unit')  document.getElementById('in-unit').value  = fmtComma(sets * item.perSet);
+  if (source !== 'big')   document.getElementById('in-big').value   = fmtComma(stick ? sets * item.kg : sets * item.L);
+  if (source !== 'small') document.getElementById('in-small').value = fmtComma(stick ? sets * item.g  : sets * item.ml);
+}
+
+function onSkuChange() {
+  updateLabels();
+  const active = FIELDS.find(f => document.getElementById('wrap-' + f).classList.contains('is-active'));
+  if (active) calc(active);
+}
+
+updateLabels();
+</script>
+</body>
+</html>
